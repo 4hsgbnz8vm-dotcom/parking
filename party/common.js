@@ -20,28 +20,42 @@ async function decryptPeople(pw) {
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-// 비밀번호 화면. 성공하면 명단을 넘겨줌
+// 비밀번호 화면. 한 번 맞히면 그 폰에 저장돼서 다음부턴 안 물어봄
+function savePw(pw) {
+  try { localStorage.setItem(PW_KEY, pw); } catch (e) {}
+  document.cookie = PW_KEY + "=" + encodeURIComponent(pw) + ";max-age=31536000;path=/;SameSite=Lax";
+}
+function loadPw() {
+  let v = null;
+  try { v = localStorage.getItem(PW_KEY); } catch (e) {}
+  if (!v) { const m = document.cookie.match(new RegExp(PW_KEY + "=([^;]+)")); if (m) v = decodeURIComponent(m[1]); }
+  return v;
+}
+function forgetPw() {
+  try { localStorage.removeItem(PW_KEY); } catch (e) {}
+  document.cookie = PW_KEY + "=;max-age=0;path=/";
+}
 function gate(onOpen) {
   const box = document.getElementById("gate");
   const form = box.querySelector("form");
   const inp = box.querySelector("input");
   const msg = box.querySelector(".msg");
-  const tryPw = async pw => {
+  const tryPw = async (pw, auto) => {
     msg.textContent = "여는 중…";
     try {
       const people = await decryptPeople(pw);
-      try { localStorage.setItem(PW_KEY, pw); } catch (e) {}
+      savePw(pw);
       box.hidden = true;
       onOpen(people);
     } catch (e) {
-      msg.textContent = "비밀번호가 틀림";
-      try { localStorage.removeItem(PW_KEY); } catch (e) {}
+      form.hidden = false;
+      msg.textContent = auto ? "" : "비밀번호가 틀림";
+      if (auto) forgetPw();
     }
   };
-  form.addEventListener("submit", e => { e.preventDefault(); tryPw(inp.value.trim()); });
-  let saved = null;
-  try { saved = localStorage.getItem(PW_KEY); } catch (e) {}
-  if (saved) tryPw(saved);
+  form.addEventListener("submit", e => { e.preventDefault(); tryPw(inp.value.trim(), false); });
+  const saved = loadPw();
+  if (saved) { form.hidden = true; tryPw(saved, true); }
 }
 
 function db() {

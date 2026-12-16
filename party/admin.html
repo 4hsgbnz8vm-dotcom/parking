@@ -101,7 +101,7 @@ list.addEventListener("click", async e => {
   const c = e.target.closest("[data-copy]");
   if (c) {
     const p = people.find(x => x.no === +c.dataset.copy);
-    const text = `1월 4일 파티 입장권. 당일 입구에서 이 화면 보여주면 됨\n${link(p)}`;
+    const text = link(p);
     try { await navigator.clipboard.writeText(text); c.textContent = "복사됨"; } catch (err) { prompt("복사", text); }
     setTimeout(() => c.textContent = "링크 복사", 1500);
     return;

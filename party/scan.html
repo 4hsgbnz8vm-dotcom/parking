@@ -13,6 +13,9 @@
 #reader{width:100%;border-radius:14px;overflow:hidden;background:#000;margin-top:12px;min-height:260px}
 #reader video{object-fit:cover}
 #start{width:100%;margin-top:12px}
+.photo{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;border:1px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer}
+.photo input{position:absolute;width:1px;height:1px;opacity:0}
+#camMsg{margin:8px 0 0}
 #card{position:fixed;inset:0;z-index:5;display:grid;align-content:end;background:rgba(0,0,0,.45)}
 #card[hidden]{display:none}
 .sheet{background:var(--bg);border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:88svh;overflow:auto}
@@ -47,12 +50,15 @@ h2{font-size:18px;margin:28px 0 8px}
   <div class="top"><h1>입구 체크</h1><p class="count">입장 <b id="cnt">0</b> / <span id="tot"></span></p></div>
   <div id="reader"></div>
   <button id="start">카메라 켜기</button>
+  <p class="msg" id="camMsg"></p>
+  <label class="photo">카메라가 안 되면 QR 사진 찍어서 확인<input id="shot" type="file" accept="image/*" capture="environment"></label>
 
   <h2>QR이 안 될 때 이름으로 찾기</h2>
   <input id="q" type="search" placeholder="이름이나 인스타">
   <ul id="list"></ul>
 </div>
 
+<div id="shotbox" hidden></div>
 <div id="card"><div class="sheet" id="sheet"></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -70,6 +76,7 @@ gate(list => {
   document.getElementById("tot").textContent = people.length;
   db().ref(IN_PATH).on("value", s => { ins = s.val() || {}; document.getElementById("cnt").textContent = Object.keys(ins).length; drawList(); });
   drawList();
+  if (!inApp) startCam();
 });
 
 async function checkIn(p) {
@@ -99,7 +106,7 @@ function show(p, res) {
 async function onScan(text) {
   if (busy) return;
   busy = true;
-  try { cam.pause(true); } catch (e) {}
+  try { cam && cam.pause(true); } catch (e) {}
   const m = String(text).match(/^P0104-(\d+)-([a-z0-9]+)$/);
   const p = m && people.find(x => x.no === +m[1] && x.t === m[2]);
   if (!p) return show(null);
@@ -107,16 +114,36 @@ async function onScan(text) {
   try { show(p, await checkIn(p)); } catch (e) { show(p, { kind: "bad" }); sheet.querySelector(".state").textContent = "저장 실패, 인터넷 확인"; }
 }
 
-document.getElementById("start").onclick = async () => {
+const camMsg = document.getElementById("camMsg");
+const inApp = /Instagram|KAKAOTALK|FBAN|FBAV|Line\/|NAVER|DaumApps/i.test(navigator.userAgent);
+if (inApp) camMsg.textContent = "인스타·카톡 안에서 열면 카메라가 안 켜짐. 메뉴에서 Safari나 Chrome으로 열기";
+async function startCam() {
   const btn = document.getElementById("start");
+  camMsg.textContent = "카메라 켜는 중…";
   try {
-    cam = cam || new Html5Qrcode("reader");
-    await cam.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 240, height: 240 } }, onScan, () => {});
-    btn.hidden = true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("이 브라우저는 카메라를 못 씀");
+    if (cam) { try { await cam.stop(); } catch (e) {} }
+    cam = new Html5Qrcode("reader", { verbose: false });
+    await cam.start({ facingMode: "environment" }, { fps: 10, qrbox: (w, h) => { const s = Math.floor(Math.min(w, h) * 0.7); return { width: s, height: s }; } }, onScan, () => {});
+    btn.hidden = true; camMsg.textContent = "";
   } catch (e) {
-    btn.textContent = "카메라 권한 허용 후 다시 누르기";
+    const t = String(e && (e.name || e.message || e));
+    camMsg.textContent = inApp ? "인스타·카톡 안에서 열면 카메라가 안 켜짐. 메뉴에서 Safari나 Chrome으로 열기"
+      : /NotAllowed|Permission/i.test(t) ? "카메라 권한이 막혀 있음. 주소창 왼쪽(아이폰은 설정 > Safari > 카메라)에서 허용 후 다시 누르기"
+      : "카메라가 안 켜짐 (" + t + "). 아래 사진 찍기로 해도 됨";
+    btn.hidden = false; btn.textContent = "카메라 다시 켜기";
   }
-};
+}
+document.getElementById("start").onclick = startCam;
+document.getElementById("shot").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const r = new Html5Qrcode("shotbox", { verbose: false });
+    const text = await r.scanFile(f, false);
+    onScan(text);
+  } catch (err) { camMsg.textContent = "사진에서 QR을 못 찾음. 가까이서 다시 찍기"; }
+  e.target.value = "";
+});
 
 const q = document.getElementById("q");
 q.addEventListener("input", drawList);
