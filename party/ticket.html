@@ -22,10 +22,11 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="common.js"></script>
 <script>
+addEventListener("hashchange", () => location.reload());
 {
   const m = location.hash.slice(1).match(/^(\d+)-([a-z0-9]+)$/);
   if (!m) {
-    document.querySelector(".t").innerHTML = '<p class="bad">링크가 잘못됨</p>';
+    document.querySelector(".t").innerHTML = '<p class="bad">잘못된 링크입니다</p>';
   } else {
     const label = "No. " + m[1].padStart(2, "0");
     document.title = label;

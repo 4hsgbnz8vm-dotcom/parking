@@ -19,20 +19,20 @@
 .tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
 .tabs button{background:transparent;color:var(--dim);border-radius:0;min-height:54px;font-size:16px;border-bottom:3px solid transparent}
 .tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
-main{max-width:720px;margin:0 auto;padding:0 20px 60px}
-ul{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.time{font-size:20px;font-weight:800;width:3.2em;letter-spacing:-.02em}
-.no{font-size:15px;font-weight:700;color:var(--dim);width:2.2em}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
-.dot.on{background:#18b45b}
-.n{font-size:18px;font-weight:700}
-.s{font-size:14px;color:var(--dim);margin-top:1px}
+main{max-width:720px;margin:0 auto;padding:12px 12px 60px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border-radius:16px;background:var(--soft)}
+li.on{background:var(--ok)}
+.lead{font-size:17px;font-weight:800;width:3em;color:var(--dim)}
+li.on .lead{color:#06351c}
+.n{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.n small{font-size:15px;font-weight:600;color:var(--dim);margin-left:6px}
+.s{font-size:15px;color:#555;margin-top:2px}
 .acts{display:flex;gap:6px}
-li button{min-height:42px;font-size:14px;padding:0 14px;border-radius:12px}
-.empty{color:var(--dim);padding:40px 0;text-align:center;display:block;border:0}
+li button{min-height:44px;font-size:15px;padding:0 14px;border-radius:12px;background:#fff;color:var(--ink)}
+.empty{display:block;color:var(--dim);background:none;padding:48px 0;text-align:center;font-size:17px}
 .new{animation:flash 2.5s}
-@keyframes flash{from{background:var(--ok)}to{background:transparent}}
+@keyframes flash{from{background:#7be3a4}to{background:var(--ok)}}
 </style>
 </head>
 <body>
@@ -49,8 +49,8 @@ li button{min-height:42px;font-size:14px;padding:0 14px;border-radius:12px}
 </div></div>
 
 <div class="tabs"><div class="in">
-  <button data-v="arrive" aria-pressed="true">입장</button>
-  <button data-v="all" aria-pressed="false">명단</button>
+  <button data-v="all" aria-pressed="true">명단</button>
+  <button data-v="arrive" aria-pressed="false">입장순</button>
   <button data-v="send" aria-pressed="false">티켓</button>
 </div></div>
 
@@ -63,7 +63,7 @@ li button{min-height:42px;font-size:14px;padding:0 14px;border-radius:12px}
 <script src="common.js"></script>
 <script>
 {
-let people = [], ins = {}, view = "arrive", seen = null, armed = null;
+let people = [], ins = {}, view = "all", seen = null, armed = null;
 const list = document.getElementById("list");
 const base = location.href.replace(/admin\.html.*$/, "ticket.html");
 const link = p => base + "#" + p.no + "-" + p.t;
@@ -84,22 +84,23 @@ gate(l => {
 });
 
 function draw(fresh = []) {
+  const isNew = p => fresh.includes(String(p.no)) ? " new" : "";
   if (view === "arrive") {
     const arr = people.filter(p => ins[p.no]).sort((a, b) => ins[b.no].at - ins[a.no].at);
-    list.innerHTML = arr.length ? arr.map(p => `<li class="${fresh.includes(String(p.no)) ? "new" : ""}">
-      <span class="time">${hhmm(ins[p.no].at)}</span>
-      <div><div class="n">${esc(p.name)}</div><div class="s">${esc(invText(p))}</div></div><span></span></li>`).join("")
-      : `<li class="empty">아직 없음</li>`;
+    list.innerHTML = arr.length ? arr.map(p => `<li class="on${isNew(p)}">
+      <span class="lead">${hhmm(ins[p.no].at)}</span>
+      <div><div class="n">${esc(p.name)}<small>${esc(p.yr)}</small>${roleTags(p)}</div><div class="s">${esc(invText(p))}</div></div><span></span></li>`).join("")
+      : `<li class="empty">아직 온 사람이 없습니다</li>`;
   } else if (view === "all") {
-    list.innerHTML = people.map(p => `<li>
-      <span class="dot ${ins[p.no] ? "on" : ""}"></span>
-      <div><div class="n">${esc(p.name)} <span class="s">${esc(p.yr)}</span></div><div class="s">${esc(invText(p))}${p.phone ? " · " + esc(p.phone) : ""}</div></div>
-      ${ins[p.no] ? `<button class="ghost" data-undo="${p.no}">${armed === p.no ? "정말 취소" : hhmm(ins[p.no].at) + " 취소"}</button>` : "<span></span>"}</li>`).join("");
+    list.innerHTML = people.map(p => `<li class="${ins[p.no] ? "on" : ""}${isNew(p)}">
+      <span class="lead">${ins[p.no] ? hhmm(ins[p.no].at) : pad(p.no)}</span>
+      <div><div class="n">${esc(p.name)}<small>${esc(p.yr)}</small>${roleTags(p)}</div><div class="s">${esc(invText(p))}</div>${p.phone ? `<div class="s">${esc(p.phone)}</div>` : ""}</div>
+      ${ins[p.no] ? `<button data-undo="${p.no}">${armed === p.no ? "정말 취소" : "취소"}</button>` : "<span></span>"}</li>`).join("");
   } else {
     list.innerHTML = people.map(p => `<li>
-      <span class="no">${pad(p.no)}</span>
-      <div><div class="n">${esc(p.name)}</div><div class="s"><a href="https://instagram.com/${encodeURIComponent(p.insta)}" target="_blank" rel="noopener" style="color:inherit">@${esc(p.insta)}</a></div></div>
-      <div class="acts"><button class="ghost" data-copy="${p.no}">링크</button><button class="ghost" data-img="${p.no}">이미지</button></div></li>`).join("");
+      <span class="lead">${pad(p.no)}</span>
+      <div><div class="n">${esc(p.name)}${roleTags(p)}</div><div class="s"><a href="https://instagram.com/${encodeURIComponent(p.insta)}" target="_blank" rel="noopener" style="color:inherit">@${esc(p.insta)}</a></div></div>
+      <div class="acts"><button data-copy="${p.no}">링크</button><button data-img="${p.no}">이미지</button></div></li>`).join("");
   }
 }
 

@@ -10,19 +10,18 @@
 <link rel="stylesheet" href="style.css">
 <style>
 body{background:#000;color:#fff;overflow:hidden}
-#reader{position:fixed;inset:0;background:#000}
-#reader video{width:100%!important;height:100%!important;object-fit:cover}
+#reader{position:fixed!important;left:0;right:0;top:50%;transform:translateY(-50%);z-index:0;background:#000}
+#reader video{display:block;width:100%!important;height:auto!important}
+#reader canvas{display:none}
 #reader img{display:none}
-.top{position:fixed;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:baseline;padding:calc(14px + env(safe-area-inset-top)) 20px 30px;background:linear-gradient(#000c,#0000)}
+.top{position:fixed;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:baseline;padding:calc(14px + env(safe-area-inset-top)) 20px 30px;background:#000}
 .top h1{font-size:22px;font-weight:800;margin:0}
 .count{font-size:15px;color:#aaa}.count b{font-size:34px;color:#fff;font-weight:800;letter-spacing:-.03em}
-.frame{position:fixed;z-index:1;left:50%;top:46%;width:min(68vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:28px;box-shadow:0 0 0 200vmax #0007;pointer-events:none}
-.frame::after{content:"";position:absolute;inset:0;border:3px solid #fff;border-radius:28px}
-#camMsg{position:fixed;z-index:2;left:20px;right:20px;top:calc(46% + min(34vw,150px) + 18px);text-align:center;color:#fff;font-size:15px;margin:0}
-.bottom{position:fixed;z-index:2;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
-.bottom button,.bottom label{background:#ffffff26;color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:16px;font-weight:700;cursor:pointer;position:relative}
+#camMsg{position:fixed;z-index:3;left:20px;right:20px;bottom:calc(96px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:15px;margin:0}
+.bottom{position:fixed;z-index:3;background:#000;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.bottom button,.bottom label{background:#fff;color:#000;display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:16px;font-weight:700;cursor:pointer;position:relative}
 .bottom input{position:absolute;width:1px;height:1px;opacity:0}
-#start{grid-column:1/-1;background:#fff;color:#000}
+#start{grid-column:1/-1;background:#18b45b!important;color:#fff!important}
 #start[hidden]{display:none}
 
 #card{position:fixed;inset:0;z-index:10;color:var(--ink);display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));overflow:auto}
@@ -31,6 +30,7 @@ body{background:#000;color:#fff;overflow:hidden}
 .state{font-size:20px;font-weight:800;margin:0}
 .nm{font-size:clamp(56px,17vw,96px);font-weight:800;line-height:1;letter-spacing:-.05em;margin:auto 0 0}
 .yr{font-size:22px;font-weight:600;margin:12px 0 0;opacity:.55}
+.roles{margin:16px 0 0}.roles .tag{font-size:18px;padding:8px 12px;margin:0 6px 0 0}
 .inv{font-size:20px;font-weight:700;margin:24px 0 0}
 .intro{font-size:22px;line-height:1.4;margin:8px 0 0}
 .note{font-size:17px;margin:10px 0 0;opacity:.55}
@@ -57,7 +57,6 @@ body{background:#000;color:#fff;overflow:hidden}
 </form></div>
 
 <div id="reader"></div>
-<div class="frame"></div>
 <div class="top"><h1>입구</h1><span class="count"><b id="cnt">0</b> / <span id="tot"></span></span></div>
 <p id="camMsg"></p>
 <div class="bottom">
@@ -90,7 +89,7 @@ gate(list => {
   people = list;
   $("tot").textContent = people.length;
   db().ref(IN_PATH).on("value", s => { ins = s.val() || {}; $("cnt").textContent = Object.keys(ins).length; drawList(); });
-  if (inApp) { camMsg.textContent = "Safari나 Chrome에서 열어야 카메라 켜짐"; $("start").hidden = false; }
+  if (inApp) { camMsg.textContent = "Safari나 Chrome에서 열어야 카메라가 켜집니다"; $("start").hidden = false; }
   else startCam();
 });
 
@@ -105,13 +104,13 @@ async function checkIn(p) {
 function show(p, res) {
   if (!p) {
     card.className = "bad";
-    card.innerHTML = `<p class="state">없는 QR</p><p class="nm">?</p><p class="tap">눌러서 닫기</p>`;
+    card.innerHTML = `<p class="state">명단에 없는 QR입니다</p><p class="nm">?</p><p class="tap">눌러서 닫기</p>`;
   } else {
     card.className = res.kind;
-    const st = res.kind === "ok" ? "입장" : res.kind === "again" ? `이미 들어옴${res.at ? " · " + hhmm(res.at) : ""}` : "저장 안 됨 · 인터넷 확인";
+    const st = res.kind === "ok" ? "입장 완료" : res.kind === "again" ? `이미 입장했습니다${res.at ? " · " + hhmm(res.at) : ""}` : "저장되지 않았습니다. 인터넷을 확인해 주세요";
     card.innerHTML = `<p class="state">${st}</p>
       <p class="nm">${esc(p.name)}</p>
-      <p class="yr">${esc(p.yr)}년생</p>
+      <p class="yr">${esc(p.yr)}년생</p>${p.role && p.role.length ? `<p class="roles">${roleTags(p)}</p>` : ""}
       <p class="inv">${esc(invText(p))}</p>
       <p class="intro">${esc(p.intro)}</p>
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
@@ -138,12 +137,12 @@ async function startCam() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no camera");
     if (cam) { try { await cam.stop(); } catch (e) {} }
     cam = new Html5Qrcode("reader", { verbose: false });
-    await cam.start({ facingMode: "environment" }, { fps: 12 }, onScan, () => {});
+    await cam.start({ facingMode: "environment" }, { fps: 12, qrbox: (w, h) => { const z = Math.floor(Math.min(w, h) * 0.75); return { width: z, height: z }; } }, onScan, () => {});
     $("start").hidden = true;
   } catch (e) {
     const t = String(e && (e.name || e.message || e));
     camMsg.textContent = inApp ? "Safari나 Chrome에서 열어야 카메라 켜짐"
-      : /NotAllowed|Permission/i.test(t) ? "카메라 권한 허용 후 다시 누르기" : "카메라 안 켜짐 · 사진으로 확인하기";
+      : /NotAllowed|Permission/i.test(t) ? "카메라 권한이 막혀 있습니다. 허용한 뒤 다시 눌러 주세요" : "카메라가 켜지지 않습니다. 사진으로 확인해 주세요";
     $("start").hidden = false;
     $("start").textContent = "카메라 다시 켜기";
   }
@@ -153,7 +152,7 @@ $("start").onclick = startCam;
 $("shot").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
   try { onScan(await new Html5Qrcode("shotbox", { verbose: false }).scanFile(f, false)); }
-  catch (err) { camMsg.textContent = "QR 못 찾음 · 다시 찍기"; }
+  catch (err) { camMsg.textContent = "QR을 찾지 못했습니다. 다시 찍어 주세요"; }
   e.target.value = "";
 });
 
@@ -164,7 +163,7 @@ q.addEventListener("input", drawList);
 function drawList() {
   const t = q.value.trim();
   const rows = t ? people.filter(p => p.name.includes(t)) : people;
-  $("list").innerHTML = rows.map(p => `<li><div><div class="n">${esc(p.name)}</div><div class="s">${esc(invText(p))}</div></div>${ins[p.no] ? `<span class="t">${hhmm(ins[p.no].at)}</span>` : `<button data-no="${p.no}">입장</button>`}</li>`).join("");
+  $("list").innerHTML = rows.map(p => `<li><div><div class="n">${esc(p.name)}${roleTags(p)}</div><div class="s">${esc(invText(p))}</div></div>${ins[p.no] ? `<span class="t">${hhmm(ins[p.no].at)}</span>` : `<button data-no="${p.no}">입장</button>`}</li>`).join("");
 }
 $("list").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;

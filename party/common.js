@@ -49,7 +49,7 @@ function gate(onOpen) {
       onOpen(people);
     } catch (e) {
       form.hidden = false;
-      msg.textContent = auto ? "" : "비밀번호가 틀림";
+      msg.textContent = auto ? "" : "비밀번호가 틀렸습니다";
       if (auto) forgetPw();
     }
   };
@@ -91,3 +91,6 @@ function savePng(url, name) {
   a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
 }
+
+// 역할 표시: 주최 / 공연 / 스태프
+const roleTags = p => (p.role || []).map(r => `<span class="tag tag-${r === "주최" ? "host" : r === "공연" ? "act" : "staff"}">${esc(r)}</span>`).join("");

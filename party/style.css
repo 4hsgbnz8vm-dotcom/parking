@@ -11,3 +11,7 @@ button.ghost{background:var(--soft);color:var(--ink)}
 #gate h1{font-size:40px;font-weight:800;letter-spacing:-.04em;margin:0 0 14px}
 .msg{min-height:1.4em;color:var(--dim);font-size:14px;margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tag{display:inline-block;font-size:13px;font-weight:700;line-height:1;padding:5px 8px;border-radius:6px;margin-left:6px;vertical-align:4px;letter-spacing:0}
+.tag-host{background:#0a0a0a;color:#fff}
+.tag-act{background:#e5dcff;color:#3a1d99}
+.tag-staff{background:#d6ebff;color:#0b4a8a}
