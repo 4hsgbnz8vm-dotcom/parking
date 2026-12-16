@@ -41,7 +41,7 @@ function gate(onOpen) {
   const inp = box.querySelector("input");
   const msg = box.querySelector(".msg");
   const tryPw = async (pw, auto) => {
-    msg.textContent = "여는 중…";
+    msg.textContent = "여는 중입니다…";
     try {
       const people = await decryptPeople(pw);
       savePw(pw);

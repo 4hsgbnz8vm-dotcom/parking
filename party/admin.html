@@ -115,7 +115,7 @@ list.addEventListener("click", async e => {
   const c = e.target.closest("[data-copy]");
   if (c) {
     const p = people.find(x => x.no === +c.dataset.copy);
-    try { await navigator.clipboard.writeText(link(p)); c.textContent = "복사됨"; } catch (err) { prompt("복사", link(p)); }
+    try { await navigator.clipboard.writeText(link(p)); c.textContent = "복사했습니다"; } catch (err) { prompt("복사", link(p)); }
     setTimeout(() => c.textContent = "링크", 1500);
     return;
   }

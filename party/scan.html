@@ -104,7 +104,7 @@ async function checkIn(p) {
 function show(p, res) {
   if (!p) {
     card.className = "bad";
-    card.innerHTML = `<p class="state">명단에 없는 QR입니다</p><p class="nm">?</p><p class="tap">눌러서 닫기</p>`;
+    card.innerHTML = `<p class="state">명단에 없는 QR입니다</p><p class="nm">?</p><p class="tap">화면을 누르면 닫힙니다</p>`;
   } else {
     card.className = res.kind;
     const st = res.kind === "ok" ? "입장 완료" : res.kind === "again" ? `이미 입장했습니다${res.at ? " · " + hhmm(res.at) : ""}` : "저장되지 않았습니다. 인터넷을 확인해 주세요";
@@ -114,7 +114,7 @@ function show(p, res) {
       <p class="inv">${esc(invText(p))}</p>
       <p class="intro">${esc(p.intro)}</p>
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
-      <p class="tap">눌러서 닫기</p>`;
+      <p class="tap">화면을 누르면 닫힙니다</p>`;
   }
   card.hidden = false;
 }
@@ -141,7 +141,7 @@ async function startCam() {
     $("start").hidden = true;
   } catch (e) {
     const t = String(e && (e.name || e.message || e));
-    camMsg.textContent = inApp ? "Safari나 Chrome에서 열어야 카메라 켜짐"
+    camMsg.textContent = inApp ? "Safari나 Chrome에서 열어야 카메라가 켜집니다"
       : /NotAllowed|Permission/i.test(t) ? "카메라 권한이 막혀 있습니다. 허용한 뒤 다시 눌러 주세요" : "카메라가 켜지지 않습니다. 사진으로 확인해 주세요";
     $("start").hidden = false;
     $("start").textContent = "카메라 다시 켜기";
