@@ -66,3 +66,28 @@ function db() {
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const invText = p => p.inv[0] === "본인" ? "직접 신청" : p.inv.join(", ") + " 초대";
 const hhmm = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+
+// 입장권 이미지(PNG): 번호 + QR. qrcode-generator 필요
+async function ticketPng(no, t) {
+  try { await document.fonts.load('800 120px Pretendard'); } catch (e) {}
+  const q = qrcode(0, "M");
+  q.addData("P0104-" + no + "-" + t);
+  q.make();
+  const n = q.getModuleCount(), W = 1080, H = 1350, qs = 820, cell = qs / n;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#0a0a0a";
+  x.font = "800 150px Pretendard, -apple-system, sans-serif";
+  x.textAlign = "center"; x.textBaseline = "alphabetic";
+  x.fillText("No. " + String(no).padStart(2, "0"), W / 2, 300);
+  const ox = (W - qs) / 2, oy = 400;
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++)
+    if (q.isDark(r, k)) x.fillRect(Math.floor(ox + k * cell), Math.floor(oy + r * cell), Math.ceil(cell), Math.ceil(cell));
+  return c.toDataURL("image/png");
+}
+function savePng(url, name) {
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}

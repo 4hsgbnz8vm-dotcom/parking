@@ -2,64 +2,77 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>입구 체크</title>
+<meta name="theme-color" content="#000">
+<title>입구</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="style.css">
 <style>
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.count{font-size:15px}.count b{font-size:22px}
-#reader{width:100%;border-radius:14px;overflow:hidden;background:#000;margin-top:12px;min-height:260px}
-#reader video{object-fit:cover}
-#start{width:100%;margin-top:12px}
-.photo{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;border:1px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer}
-.photo input{position:absolute;width:1px;height:1px;opacity:0}
-#camMsg{margin:8px 0 0}
-#card{position:fixed;inset:0;z-index:5;display:grid;align-content:end;background:rgba(0,0,0,.45)}
+body{background:#000;color:#fff;overflow:hidden}
+#reader{position:fixed;inset:0;background:#000}
+#reader video{width:100%!important;height:100%!important;object-fit:cover}
+#reader img{display:none}
+.top{position:fixed;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:baseline;padding:calc(14px + env(safe-area-inset-top)) 20px 30px;background:linear-gradient(#000c,#0000)}
+.top h1{font-size:22px;font-weight:800;margin:0}
+.count{font-size:15px;color:#aaa}.count b{font-size:34px;color:#fff;font-weight:800;letter-spacing:-.03em}
+.frame{position:fixed;z-index:1;left:50%;top:46%;width:min(68vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:28px;box-shadow:0 0 0 200vmax #0007;pointer-events:none}
+.frame::after{content:"";position:absolute;inset:0;border:3px solid #fff;border-radius:28px}
+#camMsg{position:fixed;z-index:2;left:20px;right:20px;top:calc(46% + min(34vw,150px) + 18px);text-align:center;color:#fff;font-size:15px;margin:0}
+.bottom{position:fixed;z-index:2;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.bottom button,.bottom label{background:#ffffff26;color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:16px;font-weight:700;cursor:pointer;position:relative}
+.bottom input{position:absolute;width:1px;height:1px;opacity:0}
+#start{grid-column:1/-1;background:#fff;color:#000}
+#start[hidden]{display:none}
+
+#card{position:fixed;inset:0;z-index:10;color:var(--ink);display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));overflow:auto}
 #card[hidden]{display:none}
-.sheet{background:var(--bg);border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:88svh;overflow:auto}
-.state{font-size:15px;font-weight:700;padding:8px 12px;border-radius:8px;display:inline-block}
-.ok .state{background:var(--ok);color:var(--ok-ink)}
-.again .state{background:var(--warn)}
-.bad .state{background:var(--bad)}
-.nm{font-size:40px;font-weight:800;line-height:1.1;margin:14px 0 2px;letter-spacing:-.02em}
-.nm small{font-size:20px;color:var(--dim);font-weight:500;margin-left:8px}
-.row{margin:4px 0;color:var(--dim)}
-.q{margin:14px 0 0;font-size:18px;line-height:1.45}
-.q2{margin:6px 0 0;color:var(--dim)}
-.sheet button{width:100%;margin-top:18px}
-h2{font-size:18px;margin:28px 0 8px}
-#list{list-style:none;padding:0;margin:8px 0 0}
-#list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-#list li span{font-size:17px;font-weight:600}
-#list li em{font-style:normal;color:var(--dim);font-size:14px;font-weight:400;margin-left:6px}
-#list button{min-height:40px;font-size:14px}
-#list .done{color:var(--dim)}
+#card.ok{background:var(--ok)}#card.again{background:var(--again)}#card.bad{background:var(--bad)}
+.state{font-size:20px;font-weight:800;margin:0}
+.nm{font-size:clamp(56px,17vw,96px);font-weight:800;line-height:1;letter-spacing:-.05em;margin:auto 0 0}
+.yr{font-size:22px;font-weight:600;margin:12px 0 0;opacity:.55}
+.inv{font-size:20px;font-weight:700;margin:24px 0 0}
+.intro{font-size:22px;line-height:1.4;margin:8px 0 0}
+.note{font-size:17px;margin:10px 0 0;opacity:.55}
+.tap{margin:auto 0 0;padding-top:28px;font-size:15px;opacity:.45;text-align:center}
+
+#find{position:fixed;inset:0;z-index:8;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+#find[hidden]{display:none}
+.fhead{display:flex;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
+.fhead button{flex:none}
+#list{list-style:none;margin:0;padding:0 16px 30px;overflow:auto;flex:1}
+#list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+#list .n{font-size:19px;font-weight:700}
+#list .s{font-size:14px;color:var(--dim)}
+#list button{min-height:44px;font-size:15px}
+#list .t{font-size:15px;color:var(--dim);font-weight:600}
 </style>
 </head>
 <body>
 <div id="gate"><form>
-  <h1>입구 체크</h1>
+  <h1>입구</h1>
   <input type="password" placeholder="비밀번호" autocomplete="current-password">
   <button>열기</button>
   <p class="msg"></p>
 </form></div>
 
-<div class="wrap">
-  <div class="top"><h1>입구 체크</h1><p class="count">입장 <b id="cnt">0</b> / <span id="tot"></span></p></div>
-  <div id="reader"></div>
-  <button id="start">카메라 켜기</button>
-  <p class="msg" id="camMsg"></p>
-  <label class="photo">카메라가 안 되면 QR 사진 찍어서 확인<input id="shot" type="file" accept="image/*" capture="environment"></label>
+<div id="reader"></div>
+<div class="frame"></div>
+<div class="top"><h1>입구</h1><span class="count"><b id="cnt">0</b> / <span id="tot"></span></span></div>
+<p id="camMsg"></p>
+<div class="bottom">
+  <button id="start" hidden>카메라 켜기</button>
+  <label>사진으로<input id="shot" type="file" accept="image/*" capture="environment"></label>
+  <button id="openFind">이름으로</button>
+</div>
 
-  <h2>QR이 안 될 때 이름으로 찾기</h2>
-  <input id="q" type="search" placeholder="이름이나 인스타">
+<div id="find" hidden>
+  <div class="fhead"><input id="q" type="search" placeholder="이름"><button class="ghost" id="closeFind">닫기</button></div>
   <ul id="list"></ul>
 </div>
 
+<div id="card" hidden></div>
 <div id="shotbox" hidden></div>
-<div id="card"><div class="sheet" id="sheet"></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -69,39 +82,44 @@ h2{font-size:18px;margin:28px 0 8px}
 <script>
 {
 let people = [], ins = {}, cam = null, busy = false;
-const card = document.getElementById("card"), sheet = document.getElementById("sheet");
+const $ = id => document.getElementById(id);
+const card = $("card"), camMsg = $("camMsg");
+const inApp = /Instagram|KAKAOTALK|FBAN|FBAV|Line\/|NAVER|DaumApps/i.test(navigator.userAgent);
 
 gate(list => {
   people = list;
-  document.getElementById("tot").textContent = people.length;
-  db().ref(IN_PATH).on("value", s => { ins = s.val() || {}; document.getElementById("cnt").textContent = Object.keys(ins).length; drawList(); });
-  drawList();
-  if (!inApp) startCam();
+  $("tot").textContent = people.length;
+  db().ref(IN_PATH).on("value", s => { ins = s.val() || {}; $("cnt").textContent = Object.keys(ins).length; drawList(); });
+  if (inApp) { camMsg.textContent = "Safari나 Chrome에서 열어야 카메라 켜짐"; $("start").hidden = false; }
+  else startCam();
 });
 
 async function checkIn(p) {
   const ref = db().ref(IN_PATH + "/" + p.no);
-  const r = await ref.transaction(cur => cur ? undefined : { at: Date.now(), by: "scan" });
+  const r = await ref.transaction(cur => cur ? undefined : { at: Date.now() });
   if (r.committed) return { kind: "ok" };
-  const snap = await ref.get();
-  return { kind: "again", at: snap.val() && snap.val().at };
+  const v = (await ref.get()).val();
+  return { kind: "again", at: v && v.at };
 }
 
 function show(p, res) {
-  let html;
   if (!p) {
-    html = `<div class="bad"><span class="state">명단에 없는 QR</span><p class="q">이 파티 입장권이 아니거나 링크가 잘못됨. 이름으로 찾아보기</p></div>`;
+    card.className = "bad";
+    card.innerHTML = `<p class="state">없는 QR</p><p class="nm">?</p><p class="tap">눌러서 닫기</p>`;
   } else {
-    const st = res.kind === "ok" ? "입장 확인됨" : `이미 입장함${res.at ? " · " + hhmm(res.at) : ""}`;
-    html = `<div class="${res.kind}"><span class="state">${st}</span>
-      <p class="nm">${esc(p.name)}<small>${esc(p.yr)}</small></p>
-      <p class="row">@${esc(p.insta)} · ${esc(invText(p))}</p>
-      <p class="q">${esc(p.intro)}</p>${p.note ? `<p class="q2">${esc(p.note)}</p>` : ""}</div>`;
+    card.className = res.kind;
+    const st = res.kind === "ok" ? "입장" : res.kind === "again" ? `이미 들어옴${res.at ? " · " + hhmm(res.at) : ""}` : "저장 안 됨 · 인터넷 확인";
+    card.innerHTML = `<p class="state">${st}</p>
+      <p class="nm">${esc(p.name)}</p>
+      <p class="yr">${esc(p.yr)}년생</p>
+      <p class="inv">${esc(invText(p))}</p>
+      <p class="intro">${esc(p.intro)}</p>
+      ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
+      <p class="tap">눌러서 닫기</p>`;
   }
-  sheet.innerHTML = html + `<button id="next">다음 사람</button>`;
   card.hidden = false;
-  document.getElementById("next").onclick = () => { card.hidden = true; busy = false; try { cam && cam.resume(); } catch (e) {} };
 }
+card.addEventListener("click", () => { card.hidden = true; busy = false; try { cam && cam.resume(); } catch (e) {} });
 
 async function onScan(text) {
   if (busy) return;
@@ -111,53 +129,48 @@ async function onScan(text) {
   const p = m && people.find(x => x.no === +m[1] && x.t === m[2]);
   if (!p) return show(null);
   if (navigator.vibrate) navigator.vibrate(80);
-  try { show(p, await checkIn(p)); } catch (e) { show(p, { kind: "bad" }); sheet.querySelector(".state").textContent = "저장 실패, 인터넷 확인"; }
+  try { show(p, await checkIn(p)); } catch (e) { show(p, { kind: "bad" }); }
 }
 
-const camMsg = document.getElementById("camMsg");
-const inApp = /Instagram|KAKAOTALK|FBAN|FBAV|Line\/|NAVER|DaumApps/i.test(navigator.userAgent);
-if (inApp) camMsg.textContent = "인스타·카톡 안에서 열면 카메라가 안 켜짐. 메뉴에서 Safari나 Chrome으로 열기";
 async function startCam() {
-  const btn = document.getElementById("start");
-  camMsg.textContent = "카메라 켜는 중…";
+  camMsg.textContent = "";
   try {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("이 브라우저는 카메라를 못 씀");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no camera");
     if (cam) { try { await cam.stop(); } catch (e) {} }
     cam = new Html5Qrcode("reader", { verbose: false });
-    await cam.start({ facingMode: "environment" }, { fps: 10, qrbox: (w, h) => { const s = Math.floor(Math.min(w, h) * 0.7); return { width: s, height: s }; } }, onScan, () => {});
-    btn.hidden = true; camMsg.textContent = "";
+    await cam.start({ facingMode: "environment" }, { fps: 12 }, onScan, () => {});
+    $("start").hidden = true;
   } catch (e) {
     const t = String(e && (e.name || e.message || e));
-    camMsg.textContent = inApp ? "인스타·카톡 안에서 열면 카메라가 안 켜짐. 메뉴에서 Safari나 Chrome으로 열기"
-      : /NotAllowed|Permission/i.test(t) ? "카메라 권한이 막혀 있음. 주소창 왼쪽(아이폰은 설정 > Safari > 카메라)에서 허용 후 다시 누르기"
-      : "카메라가 안 켜짐 (" + t + "). 아래 사진 찍기로 해도 됨";
-    btn.hidden = false; btn.textContent = "카메라 다시 켜기";
+    camMsg.textContent = inApp ? "Safari나 Chrome에서 열어야 카메라 켜짐"
+      : /NotAllowed|Permission/i.test(t) ? "카메라 권한 허용 후 다시 누르기" : "카메라 안 켜짐 · 사진으로 확인하기";
+    $("start").hidden = false;
+    $("start").textContent = "카메라 다시 켜기";
   }
 }
-document.getElementById("start").onclick = startCam;
-document.getElementById("shot").addEventListener("change", async e => {
+$("start").onclick = startCam;
+
+$("shot").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
-  try {
-    const r = new Html5Qrcode("shotbox", { verbose: false });
-    const text = await r.scanFile(f, false);
-    onScan(text);
-  } catch (err) { camMsg.textContent = "사진에서 QR을 못 찾음. 가까이서 다시 찍기"; }
+  try { onScan(await new Html5Qrcode("shotbox", { verbose: false }).scanFile(f, false)); }
+  catch (err) { camMsg.textContent = "QR 못 찾음 · 다시 찍기"; }
   e.target.value = "";
 });
 
-const q = document.getElementById("q");
+const q = $("q");
+$("openFind").onclick = () => { $("find").hidden = false; q.value = ""; drawList(); q.focus(); };
+$("closeFind").onclick = () => { $("find").hidden = true; };
 q.addEventListener("input", drawList);
 function drawList() {
-  const t = q.value.trim().toLowerCase();
-  const ul = document.getElementById("list");
-  if (!t) { ul.innerHTML = ""; return; }
-  ul.innerHTML = people.filter(p => (p.name + p.insta).toLowerCase().includes(t)).map(p =>
-    `<li class="${ins[p.no] ? "done" : ""}"><span>${esc(p.name)}<em>${esc(invText(p))}</em></span>${ins[p.no] ? `<em>${hhmm(ins[p.no].at)} 입장</em>` : `<button data-no="${p.no}">입장</button>`}</li>`).join("");
+  const t = q.value.trim();
+  const rows = t ? people.filter(p => p.name.includes(t)) : people;
+  $("list").innerHTML = rows.map(p => `<li><div><div class="n">${esc(p.name)}</div><div class="s">${esc(invText(p))}</div></div>${ins[p.no] ? `<span class="t">${hhmm(ins[p.no].at)}</span>` : `<button data-no="${p.no}">입장</button>`}</li>`).join("");
 }
-document.getElementById("list").addEventListener("click", async e => {
+$("list").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
   const p = people.find(x => x.no === +b.dataset.no);
-  busy = true; try { cam && cam.pause(true); } catch (e) {}
+  $("find").hidden = true;
+  busy = true; try { cam && cam.pause(true); } catch (err) {}
   try { show(p, await checkIn(p)); } catch (err) { show(p, { kind: "bad" }); }
 });
 }

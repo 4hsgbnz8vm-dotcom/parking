@@ -8,34 +8,34 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="style.css">
 <style>
-body{background:#fff;color:#111}
-.t{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:18px;padding:32px 24px;text-align:center}
-.date{font-size:15px;color:#777;margin:0}
-.no{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.04em;margin:0}
-#qr{width:min(78vw,340px);aspect-ratio:1;background:#fff}
-#qr svg{width:100%;height:100%;display:block}
-.how{font-size:15px;color:#555;margin:0;line-height:1.6}
+.t{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:20px;padding:28px 20px}
+#img{width:min(88vw,440px);height:auto;display:block}
+#save{width:min(88vw,440px)}
 .bad{font-size:18px}
 </style>
 </head>
 <body>
 <div class="t">
-  <p class="no" id="no"></p>
-  <div id="qr"></div>
+  <img id="img" alt="">
+  <button id="save" hidden>이미지 저장</button>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="common.js"></script>
 <script>
 {
   const m = location.hash.slice(1).match(/^(\d+)-([a-z0-9]+)$/);
-  const box = document.getElementById("qr");
   if (!m) {
     document.querySelector(".t").innerHTML = '<p class="bad">링크가 잘못됨</p>';
   } else {
-    document.getElementById("no").textContent = document.title = "No. " + m[1].padStart(2, "0");
-    const q = qrcode(0, "M");
-    q.addData("P0104-" + m[1] + "-" + m[2]);
-    q.make();
-    box.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+    const label = "No. " + m[1].padStart(2, "0");
+    document.title = label;
+    ticketPng(+m[1], m[2]).then(url => {
+      const img = document.getElementById("img");
+      img.src = url; img.alt = label;
+      const b = document.getElementById("save");
+      b.hidden = false;
+      b.onclick = () => savePng(url, "ticket-" + m[1].padStart(2, "0") + ".png");
+    });
   }
 }
 </script>
