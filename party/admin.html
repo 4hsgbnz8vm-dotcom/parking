@@ -29,6 +29,8 @@ li.on .lead{color:#06351c}
 .n small{font-size:15px;font-weight:600;color:var(--dim);margin-left:6px}
 .s{font-size:15px;color:#555;margin-top:2px}
 .acts{display:flex;gap:6px}
+.ig{color:#3a1d99;font-weight:600;text-decoration:none}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;text-decoration:none}
 li button{min-height:44px;font-size:15px;padding:0 14px;border-radius:12px;background:#fff;color:var(--ink)}
 .empty{display:block;color:var(--dim);background:none;padding:48px 0;text-align:center;font-size:17px}
 .new{animation:flash 2.5s}
@@ -68,6 +70,7 @@ const list = document.getElementById("list");
 const base = location.href.replace(/admin\.html.*$/, "ticket.html");
 const link = p => base + "#" + p.no + "-" + p.t;
 const pad = n => String(n).padStart(2, "0");
+const ig = p => `<a class="ig" href="https://instagram.com/${encodeURIComponent(p.insta)}" target="_blank" rel="noopener">@${esc(p.insta)}</a>`;
 
 gate(l => {
   people = l;
@@ -89,18 +92,18 @@ function draw(fresh = []) {
     const arr = people.filter(p => ins[p.no]).sort((a, b) => ins[b.no].at - ins[a.no].at);
     list.innerHTML = arr.length ? arr.map(p => `<li class="on${isNew(p)}">
       <span class="lead">${hhmm(ins[p.no].at)}</span>
-      <div><div class="n">${esc(p.name)}<small>${esc(p.yr)}</small>${roleTags(p)}</div><div class="s">${esc(invText(p))}</div></div><span></span></li>`).join("")
+      <div><div class="n">${esc(p.name)}<small>${esc(p.yr)}</small>${roleTags(p)}</div><div class="s">${esc(invText(p))} · ${ig(p)}</div></div><span></span></li>`).join("")
       : `<li class="empty">아직 온 사람이 없습니다</li>`;
   } else if (view === "all") {
     list.innerHTML = people.map(p => `<li class="${ins[p.no] ? "on" : ""}${isNew(p)}">
       <span class="lead">${ins[p.no] ? hhmm(ins[p.no].at) : pad(p.no)}</span>
-      <div><div class="n">${esc(p.name)}<small>${esc(p.yr)}</small>${roleTags(p)}</div><div class="s">${esc(invText(p))}</div>${p.phone ? `<div class="s">${esc(p.phone)}</div>` : ""}</div>
+      <div><div class="n">${esc(p.name)}<small>${esc(p.yr)}</small>${roleTags(p)}</div><div class="s">${esc(invText(p))}</div><div class="s">${ig(p)}${p.phone ? " · " + esc(p.phone) : ""}</div></div>
       ${ins[p.no] ? `<button data-undo="${p.no}">${armed === p.no ? "정말 취소" : "취소"}</button>` : "<span></span>"}</li>`).join("");
   } else {
     list.innerHTML = people.map(p => `<li>
       <span class="lead">${pad(p.no)}</span>
-      <div><div class="n">${esc(p.name)}${roleTags(p)}</div><div class="s"><a href="https://instagram.com/${encodeURIComponent(p.insta)}" target="_blank" rel="noopener" style="color:inherit">@${esc(p.insta)}</a></div></div>
-      <div class="acts"><button data-copy="${p.no}">링크</button><button data-img="${p.no}">이미지</button></div></li>`).join("");
+      <div><div class="n">${esc(p.name)}${roleTags(p)}</div><div class="s">${ig(p)}</div></div>
+      <div class="acts"><a class="btn" href="https://ig.me/m/${encodeURIComponent(p.insta)}" target="_blank" rel="noopener">DM</a><button data-copy="${p.no}">링크</button><button data-img="${p.no}">이미지</button></div></li>`).join("");
   }
 }
 

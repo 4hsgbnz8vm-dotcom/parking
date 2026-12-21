@@ -32,6 +32,7 @@ body{background:#000;color:#fff;overflow:hidden}
 .yr{font-size:22px;font-weight:600;margin:12px 0 0;opacity:.55}
 .roles{margin:16px 0 0}.roles .tag{font-size:18px;padding:8px 12px;margin:0 6px 0 0}
 .inv{font-size:20px;font-weight:700;margin:24px 0 0}
+.igl{margin:6px 0 0;font-size:18px}.igl a{color:inherit;font-weight:700}
 .intro{font-size:22px;line-height:1.4;margin:8px 0 0;white-space:pre-line}
 .note{font-size:17px;margin:10px 0 0;opacity:.55}
 .tap{margin:auto 0 0;padding-top:28px;font-size:15px;opacity:.45;text-align:center}
@@ -112,13 +113,14 @@ function show(p, res) {
       <p class="nm">${esc(p.name)}</p>
       <p class="yr">${esc(p.yr)}년생</p>${p.role && p.role.length ? `<p class="roles">${roleTags(p)}</p>` : ""}
       <p class="inv">${esc(invText(p))}</p>
+      <p class="igl"><a href="https://instagram.com/${encodeURIComponent(p.insta)}" target="_blank" rel="noopener">@${esc(p.insta)}</a></p>
       <p class="intro">${esc(p.intro)}</p>
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
       <p class="tap">화면을 누르면 닫힙니다</p>`;
   }
   card.hidden = false;
 }
-card.addEventListener("click", () => { card.hidden = true; busy = false; try { cam && cam.resume(); } catch (e) {} });
+card.addEventListener("click", e => { if (e.target.closest("a")) return; card.hidden = true; busy = false; try { cam && cam.resume(); } catch (e) {} });
 
 async function onScan(text) {
   if (busy) return;
